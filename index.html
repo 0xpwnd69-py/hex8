@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hex8 &mdash; CHIP-8 emulator in your browser</title>
+  <meta name="description" content="hex8 is a tiny, dependency-free CHIP-8 emulator that runs entirely in your browser. Neon CRT display, keyboard and touch keypad, sound, live CPU debug panel and three built-in cartridges.">
+  <meta name="theme-color" content="#05080b">
+  <meta property="og:title" content="hex8 &mdash; CHIP-8 emulator">
+  <meta property="og:description" content="A 64&times;32 neon time machine. Zero dependencies, zero network calls, runs in this tab.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305080b'/%3E%3Cg fill='%235ef2c8'%3E%3Crect x='17' y='13' width='30' height='7'/%3E%3Crect x='14' y='17' width='7' height='12'/%3E%3Crect x='43' y='17' width='7' height='12'/%3E%3Crect x='19' y='29' width='26' height='6'/%3E%3Crect x='14' y='35' width='7' height='14'/%3E%3Crect x='43' y='35' width='7' height='14'/%3E%3Crect x='17' y='45' width='30' height='7'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="hex8 home">
+      <span class="brand-mark" aria-hidden="true">8</span>
+      <span class="brand-text"><strong>hex8</strong><small>CHIP-8 emulator</small></span>
+      <span class="ver">v1.0</span>
+    </a>
+    <nav class="topnav" aria-label="Links">
+      <a href="https://0xpwnd69-py.github.io/0xkit/">0xKit</a>
+      <a href="https://0xpwnd69-py.github.io/">0xPwnd</a>
+      <a class="topnav-git" href="https://github.com/0xpwnd69-py/hex8" rel="noopener">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Source
+      </a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="Emulator">
+      <div class="screen-shell">
+        <div class="bezel-top">
+          <span>HEX-8 display unit</span>
+          <span>64 &times; 32 &middot; 4 KiB RAM</span>
+        </div>
+        <div class="crt" id="screenWrap" tabindex="0" role="application" aria-label="CHIP-8 screen. Click, then use keys 1-4, Q-R, A-F and Z-V, or the on-screen keypad.">
+          <canvas id="screen" width="512" height="256" aria-hidden="true"></canvas>
+          <div class="crt-fx" aria-hidden="true"></div>
+          <span class="osd-tag" id="osdRom">bounce</span>
+          <div class="osd-center" id="osdCenter" hidden>
+            <strong id="osdTitle">PAUSED</strong>
+            <small id="osdNote"></small>
+          </div>
+          <div class="drop-hint" aria-hidden="true">Drop a <b>.ch8</b> ROM to load it</div>
+        </div>
+        <div class="bezel-bottom">
+          <span class="led" aria-hidden="true"><i></i>PWR</span>
+          <span>PAL &middot; 60 Hz timers</span>
+        </div>
+      </div>
+
+      <div class="controls" role="group" aria-label="Emulator controls">
+        <div class="controls-group">
+          <button type="button" class="btn btn-primary" id="btnPause" aria-label="Pause emulation">
+            <svg class="ico ico-pause" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+            <svg class="ico ico-play" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" hidden><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+            <span id="pauseLabel">Pause</span>
+          </button>
+          <button type="button" class="btn" id="btnReset" aria-label="Reset cartridge">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+            Reset
+          </button>
+          <button type="button" class="btn btn-icon" id="btnMute" aria-pressed="false" aria-label="Sound on" title="Toggle sound">
+            <svg class="ico ico-sound-on" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15zM13.5 4.2v2.1a6 6 0 0 1 0 11.4v2.1a8 8 0 0 0 0-15.6z"/></svg>
+            <svg class="ico ico-sound-off" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" hidden><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm15.6 1.0L18.2 8.6l-1.7 1.7-1.7-1.7-1.4 1.4 1.7 1.7-1.7 1.7 1.4 1.4 1.7-1.7 1.7 1.7 1.4-1.4-1.7-1.7z"/></svg>
+          </button>
+        </div>
+        <div class="controls-group speed" role="group" aria-label="CPU speed">
+          <span class="speed-label">Speed</span>
+          <div class="seg" id="speedSeg">
+            <button type="button" class="seg-btn" data-ips="250">250</button>
+            <button type="button" class="seg-btn is-active" data-ips="600">600</button>
+            <button type="button" class="seg-btn" data-ips="1200">1.2k</button>
+            <button type="button" class="seg-btn" data-ips="2500">2.5k</button>
+          </div>
+          <span class="speed-unit">Hz</span>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span class="state running" id="cpuState"><i></i><span id="cpuStateText">RUNNING</span></span>
+        <span class="status-meta" id="cpuMeta">PC 0x200 &middot; 0 cycles</span>
+        <span class="status-hint"><kbd>Space</kbd> pause &middot; drop a <code>.ch8</code> to load</span>
+      </div>
+    </section>
+
+    <aside class="rail" aria-label="Cartridges and controls">
+      <section class="card">
+        <div class="card-head">
+          <h2>Cartridges</h2>
+          <span class="count" id="cartCount">3</span>
+        </div>
+        <div class="carts" id="cartridges"></div>
+        <div class="rom-info" id="romInfo">
+          <div class="rom-info-head">
+            <strong id="romTitle">&mdash;</strong>
+            <span id="romMeta"></span>
+          </div>
+          <p id="romTagline"></p>
+          <p class="rom-keys" id="romKeys"></p>
+        </div>
+        <div class="load-row">
+          <button type="button" class="btn btn-ghost" id="btnLoad">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M11 3h2v9.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 12.2zM5 19h14v2H5z"/></svg>
+            Load .ch8 ROM
+          </button>
+          <input type="file" id="romFile" hidden>
+          <span class="load-hint">or drop it on the screen</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Keypad</h2>
+          <span class="count">16 keys</span>
+        </div>
+        <div class="keypad" id="keypad" role="group" aria-label="CHIP-8 hexadecimal keypad"></div>
+        <p class="kp-hint">Keyboard: <code>1&ndash;4</code> <code>Q&ndash;R</code> <code>A&ndash;F</code> <code>Z&ndash;V</code><br>Arrows also map to <code>2 4 6 8</code> for the paint demo.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>CPU state</h2>
+          <span class="count" id="ipsLabel">600 Hz</span>
+        </div>
+        <div class="regs" id="regs" aria-label="Registers"></div>
+        <div class="regs regs-wide" id="regsWide" aria-label="Special registers"></div>
+        <div class="trace-head"><span>Trace</span><span id="lastOpcode">&mdash;</span></div>
+        <ol class="trace" id="trace" aria-label="Recent instructions"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span><strong>hex8</strong> &middot; a CHIP-8 emulator by <a href="https://github.com/0xpwnd69-py" rel="noopener">0xPwnd</a></span>
+    <span>Zero dependencies &middot; Runs entirely in this tab &middot; <a href="https://github.com/0xpwnd69-py/hex8" rel="noopener">MIT licensed</a></span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="chip8.js"></script>
+  <script src="roms.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

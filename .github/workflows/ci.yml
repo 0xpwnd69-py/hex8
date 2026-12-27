@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Core unit tests
+        run: node --test
+
+      - name: Syntax check
+        run: |
+          node --check chip8.js
+          node --check main.js
+          node --check roms.js
+
+      - name: Demo ROMs rebuild byte-for-byte
+        run: |
+          python3 tools/build_roms.py
+          git diff --exit-code -- roms.js roms/
