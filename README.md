@@ -11,7 +11,7 @@
 
 ![hex8 running the Sierpinski demo cartridge](assets/screenshot.png)
 
-A complete CHIP-8 interpreter in about 400 lines of plain JavaScript, wrapped in a neon CRT with a working keypad, sound, live CPU registers and a disassembly trace. Three hand-assembled demo cartridges are built in, and you can drop any `.ch8` ROM straight onto the screen.
+A complete CHIP-8 interpreter in a few hundred lines of plain JavaScript, set in a warm monochrome CRT on a paper-and-ink page, with a working keypad, sound, live CPU registers and a disassembly trace. Three hand-assembled demo cartridges are built in, and you can drop any `.ch8` ROM straight onto the screen.
 
 ## Why hex8?
 
@@ -25,7 +25,7 @@ A complete CHIP-8 interpreter in about 400 lines of plain JavaScript, wrapped in
 
 | # | Cartridge | Type | What it shows | Controls |
 |---|---|---|---|---|
-| 01 | **Neon Bounce** | Autoplay demo | XOR sprite drawing, delay-timer pacing, wall/boundary checks | Autoplay |
+| 01 | **Bouncing Ball** | Autoplay demo | XOR sprite drawing, delay-timer pacing, wall/boundary checks | Autoplay |
 | 02 | **Keypad Paint** | Interactive | `LD Vx, K` key wait, key polling, 8-pixel grid cursor, XOR stamping | `2` up · `8` down · `4` left · `6` right · `5` stamp · `0` clear |
 | 03 | **Sierpinski** | Generative | Indexed `DRW`, `ADD I`, nested countdown loops — draws a 64×32 XOR fractal tile by tile | Autoplay |
 
@@ -60,7 +60,7 @@ Invalid opcodes and stack overflows halt the CPU cleanly, show the address and i
 - **Shifts and logic:** `8XY6` / `8XYE` shift `VX` in place and set `VF` to the bit shifted out. `8XY1/2/3` leave `VF` cleared.
 - **`FX55` / `FX65`** store/load through `VX` and advance `I` by `X + 1`.
 - **Cycle pacing:** a fixed accumulator runs instructions at the selected Hz rate and discards excess backlog (max 0.1 s frame step) so a backgrounded tab never fast-forwards on return.
-- **Rendering:** the 64×32 framebuffer is blitted to a 512×256 canvas with smoothing disabled, glow via `drop-shadow`, and pure CSS scanlines and vignette on top.
+- **Rendering:** the 64×32 framebuffer is blitted to a 512×256 canvas with smoothing disabled; scanlines, vignette and a faint glass reflection are pure CSS on top. Pixels are warm bone (`#f0e2bd`) on dark glass (`#14120d`).
 
 ## Development
 
@@ -75,7 +75,7 @@ The UI is plain HTML/CSS/JS with no tooling:
 ```text
 hex8/
 ├── index.html            # page shell
-├── styles.css            # neon CRT look, responsive layout
+├── styles.css            # paper-and-ink layout, CRT bezel and glass
 ├── main.js               # canvas rendering, pacing loop, input, audio, rail UI
 ├── chip8.js              # CPU core (browser global + CommonJS export)
 ├── roms.js               # generated: demo ROMs as base64

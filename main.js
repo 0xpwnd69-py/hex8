@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const W = 64;
   const H = 32;
-  const PIXEL = [126, 255, 214, 255];
+  const PIXEL = [240, 226, 189, 255];
   const BUILTINS = Array.isArray(window.HEX8_ROMS) ? window.HEX8_ROMS : [];
 
   // Physical keyboard layout -> CHIP-8 hex keypad:
@@ -376,7 +376,6 @@
       try { history.replaceState(null, '', hash); } catch (err) { /* file:// in some browsers */ }
     }
     updateSpeedUi();
-    screenWrap.focus({ preventScroll: true });
   }
 
   function restartCurrent() {

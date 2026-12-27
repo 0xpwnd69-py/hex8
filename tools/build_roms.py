@@ -294,7 +294,7 @@ def build_sierpinski() -> bytes:
 ROMS = [
     {
         "id": "bounce",
-        "name": "Neon Bounce",
+        "name": "Bouncing Ball",
         "kind": "Autoplay demo",
         "tagline": "An 8x8 ball ricochets around a timer-paced frame.",
         "keys": "Autoplay demo - it exercises XOR drawing, delay timers and boundary checks.",
